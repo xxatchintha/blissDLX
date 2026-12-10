@@ -1,0 +1,25 @@
+# Downloaded audio and video
+downloads/
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.webm
+*.mp4
+*.opus
+*.part
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# macOS
+.DS_Store
+
+# Build files
+build/
+dist/
