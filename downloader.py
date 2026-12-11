@@ -17,6 +17,17 @@ def download_audio(url, output_directory):
             }
         ]
         }
+    finished_files = []
+
     with yt_dlp.YoutubeDL(ydl_options) as ydl:
-        info = ydl.extract_info(url, download=True)
-        print(info.get("title"))
+        ydl.add_post_hook(finished_files.append)
+        ydl.extract_info(url, download=True)
+
+    if len(finished_files) != 1:
+        raise RuntimeError("Expected exactly one finished audio file")
+
+    wav_path = Path(finished_files[0]).resolve()
+    if wav_path.suffix.lower() != ".wav" or not wav_path.is_file():
+        raise RuntimeError(f"Couldn't find the finished WAV: {wav_path}")
+
+    return wav_path
