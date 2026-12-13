@@ -15,6 +15,7 @@ import sys
 class MainWindow(QMainWindow):
     def __init__(self):
             super().__init__()
+            self.current_title = None
             self.setWindowTitle("blissDLX - Ready")
             self.resize(700, 500)
             self.setMinimumSize(500,350)
@@ -80,6 +81,18 @@ class MainWindow(QMainWindow):
             container.setLayout(layout)
             self.setCentralWidget(container)
             self.statusBar().showMessage("Ready")
+    def open_analyzer(self):
+        QDesktopServices.openUrl(
+            QUrl("https://tunebat.com/Analyzer")
+        )
+
+    def open_lookup(self):
+        if self.current_title:
+            query = quote(self.current_title, safe="")
+            url = f"https://tunebat.com/Search?q={query}"
+            QDesktopServices.openUrl(QUrl(url))
+        else:
+            self.statusBar().showMessage("Download a song first", 3000)
     def select_folder(self):
         folder = QFileDialog.getExistingDirectory(
             self,
