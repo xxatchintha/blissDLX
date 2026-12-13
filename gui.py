@@ -120,6 +120,9 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("blissDLX - Downloading")
 
         self.thread.start()
+    def clean_title(self, title):
+        title = title.replace(" - ", " ")
+        return title
     def open_analyzer(self):
         QDesktopServices.openUrl(
             QUrl("https://tunebat.com/Analyzer")
@@ -127,7 +130,8 @@ class MainWindow(QMainWindow):
 
     def open_lookup(self):
         if self.current_title:
-            query = quote(self.current_title, safe="")
+            clean_title = self.clean_title(self.current_title)
+            query = quote(self.clean_title, safe="")
             url = f"https://tunebat.com/Search?q={query}"
             QDesktopServices.openUrl(QUrl(url))
         else:
