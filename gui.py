@@ -64,6 +64,7 @@ class MainWindow(QMainWindow):
 
             self.download_button = QPushButton("Download WAV")
             self.download_button.setMinimumHeight(35)
+            self.download_button.clicked.connect(self.start_download)
             layout.addWidget(self.download_button)
             self.settings = QSettings("blissDLX", "blissDLX")
 
@@ -158,6 +159,14 @@ class MainWindow(QMainWindow):
         self.download_button.setEnabled(True)
         self.status_label.setText("Ready")
         self.setWindowTitle("blissDLX - Ready")
+    def closeEvent(self, event):
+        if self.thread is not None:
+            self.statusBar().showMessage(
+                "Please wait for the download to finish!", 3000
+            )
+            event.ignore()
+        else:
+            event.accept()
     
 app = QApplication([])
 window = MainWindow()
