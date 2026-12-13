@@ -22,7 +22,7 @@ class MainWindow(QMainWindow):
             self.current_title = None
             self.current_wav = None
             self.setWindowTitle("blissDLX - Ready")
-            self.resize(700, 500)
+            self.resize(500, 500)
             self.setMinimumSize(500,350)
             self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
             layout = QVBoxLayout()
