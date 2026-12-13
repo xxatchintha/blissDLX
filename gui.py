@@ -131,7 +131,7 @@ class MainWindow(QMainWindow):
     def open_lookup(self):
         if self.current_title:
             clean_title = self.clean_title(self.current_title)
-            query = quote(self.clean_title, safe="")
+            query = quote(clean_title, safe="")
             url = f"https://tunebat.com/Search?q={query}"
             QDesktopServices.openUrl(QUrl(url))
         else:
