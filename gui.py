@@ -6,7 +6,10 @@ from PySide6.QtWidgets import QHBoxLayout
 from PySide6.QtWidgets import QLineEdit
 from PySide6.QtWidgets import QFileDialog
 from pathlib import Path
-from PySide6.QtCore import Qt, QSettings
+from PySide6.QtCore import QSettings
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import QUrl
+from urllib.parse import quote
 import sys
 
 class MainWindow(QMainWindow):
@@ -55,7 +58,6 @@ class MainWindow(QMainWindow):
             self.download_button.setMinimumHeight(35)
             layout.addWidget(self.download_button)
             self.settings = QSettings("blissDLX", "blissDLX")
-            self.settings = QSettings("blissDLX", "blissDLX")
 
             default_folder = Path(__file__).resolve().parent / "downloads"
 
@@ -87,6 +89,7 @@ class MainWindow(QMainWindow):
         if folder:
             self.output_folder = Path(folder)
             self.folder_input.setText(str(self.output_folder))
+            self.settings.setValue("output_folder", str(self.output_folder))
 app = QApplication([])
 window = MainWindow()
 window.show()
