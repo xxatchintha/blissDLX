@@ -9,13 +9,18 @@ from pathlib import Path
 from PySide6.QtCore import QSettings
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtCore import QUrl
+from PySide6.QtCore import QThread, Slot
+from download_service import DownloadWorker
 from urllib.parse import quote
 import sys
 
 class MainWindow(QMainWindow):
     def __init__(self):
             super().__init__()
+            self.thread = None
+            self.worker = None
             self.current_title = None
+            self.current_wav = None
             self.setWindowTitle("blissDLX - Ready")
             self.resize(700, 500)
             self.setMinimumSize(500,350)
@@ -84,6 +89,36 @@ class MainWindow(QMainWindow):
             self.setCentralWidget(container)
             self.status_label = QLabel("Ready")
             self.statusBar().addWidget(self.status_label)
+    def start_download(self):
+        url = self.url_input.text().strip()
+
+        if not url:
+            self.statusBar().showMessage("Enter a YouTube URL!", 3000)
+            return
+
+        if self.thread is not None:
+            return
+
+        self.thread = QThread()
+        self.worker = DownloadWorker(url, self.output_folder)
+
+        self.worker.moveToThread(self.thread)
+        self.thread.started.connect(self.worker.run)
+
+        self.worker.finished.connect(self.download_finished)
+        self.worker.failed.connect(self.download_failed)
+
+        self.worker.finished.connect(self.thread.quit)
+        self.worker.failed.connect(self.thread.quit)
+
+        self.thread.finished.connect(self.worker.deleteLater)
+        self.thread.finished.connect(self.thread.deleteLater)
+        self.thread.finished.connect(self.download_cleanup)
+        self.download_button.setEnabled(False)
+        self.status_label.setText("Downloading...")
+        self.setWindowTitle("blissDLX - Downloading")
+
+        self.thread.start()
     def open_analyzer(self):
         QDesktopServices.openUrl(
             QUrl("https://tunebat.com/Analyzer")
@@ -106,6 +141,24 @@ class MainWindow(QMainWindow):
             self.output_folder = Path(folder)
             self.folder_input.setText(str(self.output_folder))
             self.settings.setValue("output_folder", str(self.output_folder))
+    @Slot(str, str)
+    def download_finished(self, wav_path, title):
+        self.current_title = title
+        self.current_wav = Path(wav_path)
+
+        self.statusBar().showMessage("Download complete!", 3000)
+    @Slot(str)
+    def download_failed(self, error):
+        self.statusBar().showMessage(f"Download failed: {error}", 5000)
+    @Slot()
+    def download_cleanup(self):
+        self.worker = None
+        self.thread = None
+
+        self.download_button.setEnabled(True)
+        self.status_label.setText("Ready")
+        self.setWindowTitle("blissDLX - Ready")
+    
 app = QApplication([])
 window = MainWindow()
 window.show()
