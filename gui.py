@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QHBoxLayout
 from PySide6.QtWidgets import QLineEdit
 from PySide6.QtWidgets import QFileDialog
 from pathlib import Path
+from PySide6.QtCore import Qt, QSettings
 import sys
 
 class MainWindow(QMainWindow):
@@ -53,15 +54,22 @@ class MainWindow(QMainWindow):
             self.download_button = QPushButton("Download WAV")
             self.download_button.setMinimumHeight(35)
             layout.addWidget(self.download_button)
-            self.output_folder = Path(__file__).resolve().parent / "downloads"
+            self.settings = QSettings("blissDLX", "blissDLX")
+            self.settings = QSettings("blissDLX", "blissDLX")
+
+            default_folder = Path(__file__).resolve().parent / "downloads"
+
+            self.output_folder = Path(self.settings.value("output_folder", str(default_folder)))
 
             folder_layout = QHBoxLayout()
 
-            self.folder_label = QLabel(str(self.output_folder))
+            self.folder_input = QLineEdit(str(self.output_folder))
+            self.folder_input.setReadOnly(True)
+            self.folder_input.setMinimumHeight(35)
             self.folder_button = QPushButton("Browse...")
             self.folder_button.setMinimumHeight(35)
 
-            folder_layout.addWidget(self.folder_label, 1)
+            folder_layout.addWidget(self.folder_input, 1)
             folder_layout.addWidget(self.folder_button)
             self.folder_button.clicked.connect(self.select_folder)
 
@@ -69,6 +77,7 @@ class MainWindow(QMainWindow):
             container = QWidget()
             container.setLayout(layout)
             self.setCentralWidget(container)
+            self.statusBar().showMessage("Ready")
     def select_folder(self):
         folder = QFileDialog.getExistingDirectory(
             self,
@@ -77,8 +86,7 @@ class MainWindow(QMainWindow):
         )
         if folder:
             self.output_folder = Path(folder)
-            self.folder_label.setText(str(self.output_folder))
-
+            self.folder_input.setText(str(self.output_folder))
 app = QApplication([])
 window = MainWindow()
 window.show()
