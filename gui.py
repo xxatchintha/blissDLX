@@ -4,6 +4,8 @@ from PySide6.QtGui import QPixmap
 from waveform import WaveformWidget
 from PySide6.QtWidgets import QHBoxLayout
 from PySide6.QtWidgets import QLineEdit
+from PySide6.QtWidgets import QFileDialog
+from pathlib import Path
 import sys
 
 class MainWindow(QMainWindow):
@@ -47,12 +49,35 @@ class MainWindow(QMainWindow):
             self.url_input.setPlaceholderText("Enter YouTube URL...")
             self.url_input.setMinimumHeight(35)
             layout.addWidget(self.url_input)
-            container = QWidget()
-            container.setLayout(layout)
-            self.setCentralWidget(container)
+
             self.download_button = QPushButton("Download WAV")
             self.download_button.setMinimumHeight(35)
             layout.addWidget(self.download_button)
+            self.output_folder = Path(__file__).resolve().parent / "downloads"
+
+            folder_layout = QHBoxLayout()
+
+            self.folder_label = QLabel(str(self.output_folder))
+            self.folder_button = QPushButton("Browse...")
+            self.folder_button.setMinimumHeight(35)
+
+            folder_layout.addWidget(self.folder_label, 1)
+            folder_layout.addWidget(self.folder_button)
+            self.folder_button.clicked.connect(self.select_folder)
+
+            layout.addLayout(folder_layout)
+            container = QWidget()
+            container.setLayout(layout)
+            self.setCentralWidget(container)
+    def select_folder(self):
+        folder = QFileDialog.getExistingDirectory(
+            self,
+            "Select Download Directory",
+            str(self.output_folder)
+        )
+        if folder:
+            self.output_folder = Path(folder)
+            self.folder_label.setText(str(self.output_folder))
 
 app = QApplication([])
 window = MainWindow()
