@@ -82,7 +82,8 @@ class MainWindow(QMainWindow):
             container = QWidget()
             container.setLayout(layout)
             self.setCentralWidget(container)
-            self.statusBar().showMessage("Ready")
+            self.status_label = QLabel("Ready")
+            self.statusBar().addWidget(self.status_label)
     def open_analyzer(self):
         QDesktopServices.openUrl(
             QUrl("https://tunebat.com/Analyzer")
@@ -94,8 +95,7 @@ class MainWindow(QMainWindow):
             url = f"https://tunebat.com/Search?q={query}"
             QDesktopServices.openUrl(QUrl(url))
         else:
-            self.statusBar().showMessage("Download a song first", 3000)
-            self.statusBar().showMessage("Ready.")
+            self.statusBar().showMessage("Download a song first!", 3000)
     def select_folder(self):
         folder = QFileDialog.getExistingDirectory(
             self,
