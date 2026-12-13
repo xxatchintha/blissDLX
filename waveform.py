@@ -3,6 +3,9 @@ import wave
 import numpy as np
 from pathlib import Path
 from PySide6.QtGui import QPainter, QColor, QPen
+from PySide6.QtCore import Qt, QMimeData, QUrl
+from PySide6.QtGui import QDrag
+from PySide6.QtWidgets import QApplication
 
 class WaveformWidget(QFrame):
     def __init__(self, parent=None):
@@ -17,6 +20,8 @@ class WaveformWidget(QFrame):
             border: 2px solid #555555;
             border-radius: 4px;
         """)
+        self.drag_start_position = None
+
     def load_audio(self, wav_path):
         wav_path = Path(wav_path).resolve()
 
@@ -37,6 +42,8 @@ class WaveformWidget(QFrame):
         ])
 
         self.wav_path = wav_path
+        self.setCursor(Qt.CursorShape.OpenHandCursor)
+        self.setToolTip("Drag this waveform into your DAW")
         self.update()
 
         print("Channels:", channels)
@@ -44,6 +51,7 @@ class WaveformWidget(QFrame):
         print("Frame count:", frame_count)
 
         self.wav_path = wav_path
+
     def paintEvent(self, event):
         super().paintEvent(event)
 
@@ -69,3 +77,40 @@ class WaveformWidget(QFrame):
             )
 
         painter.end()
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            if self.wav_path is not None:
+                self.drag_start_position = event.position().toPoint()
+
+        super().mousePressEvent(event)
+    def mouseMoveEvent(self, event):
+        if self.drag_start_position is None:
+            return
+
+        if not (event.buttons() & Qt.MouseButton.LeftButton):
+            return
+
+        distance = (
+            event.position().toPoint() - self.drag_start_position
+        ).manhattanLength()
+
+        if distance < QApplication.startDragDistance():
+            return
+
+        if self.wav_path is None or not self.wav_path.is_file():
+            return
+
+        mime_data = QMimeData()
+        mime_data.setUrls([
+            QUrl.fromLocalFile(str(self.wav_path.resolve()))
+        ])
+
+        drag = QDrag(self)
+        drag.setMimeData(mime_data)
+
+        self.drag_start_position = None
+
+        drag.exec(Qt.DropAction.CopyAction)
+    def mouseReleaseEvent(self, event):
+        self.drag_start_position = None
+        super().mouseReleaseEvent(event)
