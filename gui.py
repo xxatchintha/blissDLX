@@ -45,6 +45,8 @@ class MainWindow(QMainWindow):
             self.lookup_button = QPushButton("Lookup on TuneBat")
             self.detect_button.setMinimumHeight(35)
             self.lookup_button.setMinimumHeight(35)
+            self.detect_button.clicked.connect(self.open_analyzer)
+            self.lookup_button.clicked.connect(self.open_lookup)
 
             tunebat_layout.addWidget(self.detect_button)
             tunebat_layout.addWidget(self.lookup_button)
@@ -93,6 +95,7 @@ class MainWindow(QMainWindow):
             QDesktopServices.openUrl(QUrl(url))
         else:
             self.statusBar().showMessage("Download a song first", 3000)
+            self.statusBar().showMessage("Ready.")
     def select_folder(self):
         folder = QFileDialog.getExistingDirectory(
             self,
