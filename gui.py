@@ -152,6 +152,7 @@ class MainWindow(QMainWindow):
         self.current_wav = Path(wav_path)
 
         self.statusBar().showMessage("Download complete!", 3000)
+        
     @Slot(str)
     def download_failed(self, error):
         self.statusBar().showMessage(f"Download failed: {error}", 5000)
