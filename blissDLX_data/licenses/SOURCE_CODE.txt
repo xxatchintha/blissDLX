@@ -1,0 +1,43 @@
+blissDLX — Third-Party Source Code
+
+## blissDLX
+Licence: GNU GPL v3
+Source: https://github.com/xxatchintha/blissDLX
+
+## FFmpeg and FFprobe
+Version: 9.1 Essentials (Gyan Windows build)
+Licence: GPL v3 or later
+Binary provider: https://www.gyan.dev/ffmpeg/builds/
+FFmpeg source: https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+
+## yt-dlp
+Version: 2026.12.12
+Licence: GPL v3 or later (bundled executable)
+Release: https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
+
+## Deno
+Version: 2.9.9
+Licence: MIT, with third-party components
+Source: https://github.com/denoland/deno/tree/v2.9.9
+
+## Python
+Version: 3.15.2
+Source: https://github.com/python/cpython/tree/v3.15.2
+
+## NumPy
+Version: 2.5.5
+Source: https://github.com/numpy/numpy/tree/v2.5.5
+
+## Qt
+Version: 6.12.1
+Source archives: https://download.qt.io/archive/qt/
+
+## PySide6 and Shiboken6
+Version: 6.12.1
+Source: https://code.qt.io/cgit/pyside/pyside-setup.git/
+
+## PyInstaller
+Version: 6.22.3
+Source: https://github.com/pyinstaller/pyinstaller/tree/v6.22.3
+
+Applicable licence texts are provided in this directory.
