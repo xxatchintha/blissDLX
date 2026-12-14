@@ -1,33 +1,82 @@
-import yt_dlp
+import subprocess
+import sys
+import json
 from pathlib import Path
+
+from paths import (
+    DATA_DIR,
+    YTDLP_PATH,
+    FFMPEG_PATH,
+    FFPROBE_PATH,
+    DENO_PATH
+)
+
 
 def download_audio(url, output_directory):
     if not url.strip():
         raise ValueError("URL Cannot be empty")
+
+    for dependency in (
+        YTDLP_PATH,
+        FFMPEG_PATH,
+        FFPROBE_PATH,
+        DENO_PATH
+    ):
+        if not dependency.is_file():
+            raise FileNotFoundError(
+                f"Missing dependency: {dependency.name}"
+            )
+
     output_directory = Path(output_directory).resolve()
     output_directory.mkdir(parents=True, exist_ok=True)
-    ydl_options = {
-        "format": "bestaudio/best",
-        "noplaylist": True,
-        "outtmpl" : str(output_directory / "%(title)s.%(ext)s"),
-        "postprocessors": [
-            {
-                "key": "FFmpegExtractAudio",
-                "preferredcodec": "wav"
-            }
-        ]
-        }
-    finished_files = []
 
-    with yt_dlp.YoutubeDL(ydl_options) as ydl:
-        ydl.add_post_hook(finished_files.append)
-        info = ydl.extract_info(url, download=True)
+    command = [
+        str(YTDLP_PATH),
+        "--ignore-config",
+        "--encoding", "utf-8",
+        "--no-playlist",
+        "--format", "bestaudio/best",
+        "--extract-audio",
+        "--audio-format", "wav",
+        "--ffmpeg-location", str(DATA_DIR),
+        "--js-runtimes", f"deno:{DENO_PATH}",
+        "--output", str(output_directory / "%(title)s.%(ext)s"),
+        "--print", "after_move:%(.{filepath,title})j",
+        "--no-simulate",
+        "--",
+        url.strip()
+    ]
+
+    result = subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        creationflags=(
+            subprocess.CREATE_NO_WINDOW
+            if sys.platform == "win32"
+            else 0
+        )
+    )
+
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip())
+
+    finished_files = result.stdout.strip().splitlines()
 
     if len(finished_files) != 1:
-        raise RuntimeError("Expected exactly one finished audio file")
+        raise RuntimeError(
+            "Expected exactly one finished audio file"
+        )
 
-    wav_path = Path(finished_files[0]).resolve()
+    info = json.loads(finished_files[0])
+
+    wav_path = Path(info["filepath"]).resolve()
+
     if wav_path.suffix.lower() != ".wav" or not wav_path.is_file():
-        raise RuntimeError(f"Couldn't find the finished WAV: {wav_path}")
+        raise RuntimeError(
+            f"Couldn't find the finished WAV: {wav_path}"
+        )
 
     return wav_path, info["title"]

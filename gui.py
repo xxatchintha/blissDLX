@@ -12,6 +12,7 @@ from PySide6.QtCore import QUrl
 from PySide6.QtCore import QThread, Slot
 from download_service import DownloadWorker
 from urllib.parse import quote
+from updater import UpdateWorker, should_update
 import sys
 
 class MainWindow(QMainWindow):
@@ -19,6 +20,7 @@ class MainWindow(QMainWindow):
             super().__init__()
             self.thread = None
             self.worker = None
+            self.update_thread = None
             self.current_title = None
             self.current_wav = None
             self.setWindowTitle("blissDLX - Ready")
@@ -90,6 +92,44 @@ class MainWindow(QMainWindow):
             self.setCentralWidget(container)
             self.status_label = QLabel("Ready")
             self.statusBar().addWidget(self.status_label)
+            self.check_for_updates()
+    def check_for_updates(self):
+        if self.thread is not None:
+            return
+
+        if self.update_thread is not None:
+            return
+
+        if not should_update():
+            return
+
+        self.download_button.setEnabled(False)
+        self.status_label.setText("Checking for updates...")
+
+        self.update_thread = UpdateWorker()
+        self.update_thread.completed.connect(self.update_finished)
+        self.update_thread.finished.connect(self.update_cleanup)
+        self.update_thread.start()
+
+
+    @Slot(bool, str)
+    def update_finished(self, success, message):
+        print(message)
+
+        if not success:
+            self.statusBar().showMessage(
+                "Update check failed. Using existing downloader.",
+                5000
+            )
+
+
+    @Slot()
+    def update_cleanup(self):
+        self.update_thread.deleteLater()
+        self.update_thread = None
+
+        self.download_button.setEnabled(True)
+        self.status_label.setText("Ready")
     def start_download(self):
         url = self.url_input.text().strip()
 
@@ -97,7 +137,7 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage("Enter a YouTube URL!", 3000)
             return
 
-        if self.thread is not None:
+        if self.thread is not None or self.update_thread is not None:
             return
 
         self.thread = QThread()
@@ -166,9 +206,9 @@ class MainWindow(QMainWindow):
         self.status_label.setText("Ready")
         self.setWindowTitle("blissDLX - Ready")
     def closeEvent(self, event):
-        if self.thread is not None:
+        if self.thread is not None or self.update_thread is not None:
             self.statusBar().showMessage(
-                "Please wait for the download to finish!", 3000
+                "Please wait for the current operation to finish!", 3000
             )
             event.ignore()
         else:

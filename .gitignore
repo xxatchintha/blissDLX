@@ -19,7 +19,16 @@ __pycache__/
 
 # macOS
 .DS_Store
-
+blissDLX_data/yt-dlp
+blissDLX_data/ffmpeg
+blissDLX_data/ffprobe
+blissDLX_data/deno
+blissDLX_data/*.zip
 # Build files
 build/
 dist/
+blissDLX_data/yt-dlp.exe
+blissDLX_data/ffmpeg.exe
+blissDLX_data/ffprobe.exe
+blissDLX_data/deno.exe
+blissDLX_data/last_update.txt
