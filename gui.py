@@ -13,6 +13,7 @@ from PySide6.QtCore import QThread, Slot
 from download_service import DownloadWorker
 from urllib.parse import quote
 from updater import UpdateWorker, should_update
+from paths import LOGO_PATH, DOWNLOADS_DIR
 import sys
 
 class MainWindow(QMainWindow):
@@ -32,7 +33,7 @@ class MainWindow(QMainWindow):
             layout.setContentsMargins(10, 0, 10, 10)
             layout.setSpacing(5)
             logo = QLabel()
-            pixmap = QPixmap("assets/logo.png")
+            pixmap = QPixmap(str(LOGO_PATH))
             logo.setPixmap(pixmap.scaled(
                 350, 100,
                 Qt.AspectRatioMode.KeepAspectRatio,
@@ -70,8 +71,7 @@ class MainWindow(QMainWindow):
             layout.addWidget(self.download_button)
             self.settings = QSettings("blissDLX", "blissDLX")
 
-            default_folder = Path(__file__).resolve().parent / "downloads"
-
+            default_folder = DOWNLOADS_DIR
             self.output_folder = Path(self.settings.value("output_folder", str(default_folder)))
 
             folder_layout = QHBoxLayout()

@@ -1,3 +1,4 @@
+
 import sys
 from pathlib import Path
 
@@ -7,6 +8,10 @@ else:
     BASE_DIR = Path(__file__).resolve().parent
 
 DATA_DIR = BASE_DIR / "blissDLX_data"
+
+ASSETS_DIR = DATA_DIR / "assets"
+LOGO_PATH = ASSETS_DIR / "logo.png"
+DOWNLOADS_DIR = DATA_DIR / "downloads"
 
 EXE_SUFFIX = ".exe" if sys.platform == "win32" else ""
 
