@@ -22,7 +22,7 @@ foreach ($File in $RequiredFiles) {
     }
 }
 
-# Build application
+# Build
 Write-Host "Building blissDLX..." -ForegroundColor Cyan
 
 python -m PyInstaller --clean --noconfirm blissDLX.spec
@@ -41,6 +41,9 @@ foreach ($File in $RequiredFiles) {
 
     Copy-Item "$DataDir\$File" $Destination -Force
 }
+Write-Host "Copying licences..." -ForegroundColor Cyan
 
+Copy-Item "$DataDir\licenses" `
+    -Destination $DistDataDir -Recurse -Force
 Write-Host "Build completed successfully!" -ForegroundColor Green
 Write-Host "Output: $DistDir"
