@@ -11,8 +11,9 @@ Download .wav files directly from Youtube using yt-dlp, easily drag and drop int
   <img src="https://img.shields.io/badge/GUI-PySide6-green">
 </p>
 
-<img width="743" height="810" alt="blissdlx" src="https://github.com/user-attachments/assets/9ef451a1-a1c1-4a14-a144-b85dd0e2f401" />
-
+<p align="center">
+<img width="450" height="490" alt="blissdlx" src="https://github.com/user-attachments/assets/9ef451a1-a1c1-4a14-a144-b85dd0e2f401" />
+</p>
 ## Features:
 1. No more relying on sketchy YouTube to MP3 downloader websites, blissDLX uses yt-dlp, a free and open source YouTube downloader that downloads a WAV straight to your device. No ads, no login and no cost.
 2. Drag and drop into **DAWs** such as FL Studio and GarageBand, other DAWs haven't been tested but are likely compatible. You can even drag and drop right into **TuneBat** to get the BPM and key.
