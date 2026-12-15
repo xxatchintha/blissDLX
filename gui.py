@@ -139,8 +139,7 @@ class MainWindow(QMainWindow):
                 "If you have Homebrew installed, run:\n\n"
                 "brew install ffmpeg\n\n"
                 "Then select Tools → Locate FFmpeg.\n\n"
-                "If you want to install it a different way check\n"
-                "instructions via the github"
+                "Aditonally check the github repo for instructions\n"
             )
     def check_for_updates(self):
         if self.thread is not None:
