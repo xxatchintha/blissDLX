@@ -33,8 +33,8 @@ def download_audio(url, output_directory):
         ffprobe_path = FFPROBE_PATH
     for dependency in (
         YTDLP_PATH,
-        FFMPEG_PATH,
-        FFPROBE_PATH,
+        ffmpeg_path,
+        ffprobe_path,
         DENO_PATH
     ):
         if not dependency.is_file():
