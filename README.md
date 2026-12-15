@@ -22,7 +22,7 @@ Download .wav files directly from Youtube using yt-dlp, easily drag and drop int
 2. Drag and drop into **DAWs** such as FL Studio and GarageBand, other DAWs haven't been tested but are likely compatible. You can even drag and drop right into **TuneBat** to get the BPM and key.
 3. No manual setup needed, everything is packaged into the zip, simply extract and run. I built this tool for the convenience of music producers, but if you would like to use this for other purposes you are more than welcome.
 
-## ⚠ Regarding other sites ⚠
+## ⚠️ Regarding other sites ⚠️
 YouTube is just what it's intended for, it *may* work with other sites due to blissDLX being dependant on yt-dlp. If you want to try other websites you can click [here](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md) to see a list of websites supported by yt-dlp. 
 
 *Ask for permission from the copyright holder before downloading copyrighted content*
