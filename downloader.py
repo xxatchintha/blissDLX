@@ -2,6 +2,9 @@ import subprocess
 import sys
 import json
 from pathlib import Path
+if sys.platform == "darwin":
+    from mac_tools import get_ffmpeg_path
+    from PySide6.QtCore import QSettings
 
 from paths import (
     DATA_DIR,
@@ -15,11 +18,23 @@ from paths import (
 def download_audio(url, output_directory):
     if not url.strip():
         raise ValueError("URL Cannot be empty")
+    if sys.platform == "darwin":
+        settings = QSettings("blissDLX", "blissDLX")
+        ffmpeg_path = get_ffmpeg_path(settings)
 
+        if ffmpeg_path is None:
+            raise FileNotFoundError(
+                "Please locate FFmpeg through the Tools menu."
+            )
+
+        ffprobe_path = ffmpeg_path.parent / "ffprobe"
+    else:
+        ffmpeg_path = FFMPEG_PATH
+        ffprobe_path = FFPROBE_PATH
     for dependency in (
         YTDLP_PATH,
-        FFMPEG_PATH,
-        FFPROBE_PATH,
+        ffmpeg_path,
+        ffprobe_path,
         DENO_PATH
     ):
         if not dependency.is_file():
@@ -38,14 +53,14 @@ def download_audio(url, output_directory):
         "--format", "bestaudio/best",
         "--extract-audio",
         "--audio-format", "wav",
-        "--ffmpeg-location", str(DATA_DIR),
+        "--ffmpeg-location", str(ffmpeg_path.parent),
         "--js-runtimes", f"deno:{DENO_PATH}",
         "--output", str(output_directory / "%(title)s.%(ext)s"),
         "--print", "after_move:%(.{filepath,title})j",
         "--no-simulate",
         "--",
-        url.strip()
-    ]
+        url.strip() 
+        ]
 
     result = subprocess.run(
         command,

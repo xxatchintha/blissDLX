@@ -15,6 +15,10 @@ from urllib.parse import quote
 from updater import UpdateWorker, should_update
 from paths import LOGO_PATH, DOWNLOADS_DIR
 import sys
+if sys.platform == "darwin":
+    from mac_tools import locate_ffmpeg, get_ffmpeg_path, setup_ytdlp
+    from PySide6.QtWidgets import QMessageBox
+    from PySide6.QtCore import QTimer
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -70,6 +74,13 @@ class MainWindow(QMainWindow):
             self.download_button.clicked.connect(self.start_download)
             layout.addWidget(self.download_button)
             self.settings = QSettings("blissDLX", "blissDLX")
+            if sys.platform == "darwin":
+                tools_menu = self.menuBar().addMenu("Tools")
+                ffmpeg_action = tools_menu.addAction("Locate FFmpeg...")
+                ffmpeg_action.triggered.connect(
+                    lambda: locate_ffmpeg(self, self.settings)
+                )
+                QTimer.singleShot(0, self.check_ffmpeg)
 
             default_folder = DOWNLOADS_DIR
             self.output_folder = Path(self.settings.value("output_folder", str(default_folder)))
@@ -93,6 +104,43 @@ class MainWindow(QMainWindow):
             self.status_label = QLabel("Ready")
             self.statusBar().addWidget(self.status_label)
             self.check_for_updates()
+    def check_ffmpeg(self):
+        if get_ffmpeg_path(self.settings) is not None:
+            return
+
+        popup = QMessageBox(self)
+        popup.setWindowTitle("FFmpeg Required")
+        popup.setText("blissDLX requires FFmpeg to convert audio.")
+        popup.setInformativeText(
+            "Please locate your FFmpeg executable or view "
+            "installation instructions."
+        )
+
+        locate_button = popup.addButton(
+            "Locate Executable",
+            QMessageBox.ButtonRole.AcceptRole
+        )
+
+        install_button = popup.addButton(
+            "How to Install",
+            QMessageBox.ButtonRole.ActionRole
+        )
+
+        popup.addButton(QMessageBox.StandardButton.Cancel)
+        popup.exec()
+
+        if popup.clickedButton() == locate_button:
+            locate_ffmpeg(self, self.settings)
+
+        elif popup.clickedButton() == install_button:
+            QMessageBox.information(
+                self,
+                "Installing FFmpeg",
+                "If you have Homebrew installed, run:\n\n"
+                "brew install ffmpeg\n\n"
+                "Then select Tools → Locate FFmpeg.\n\n"
+                "Aditonally check the github repo for instructions\n"
+            )
     def check_for_updates(self):
         if self.thread is not None:
             return
@@ -215,6 +263,18 @@ class MainWindow(QMainWindow):
             event.accept()
     
 app = QApplication([])
+
+if sys.platform == "darwin":
+    try:
+        setup_ytdlp()
+    except OSError as error:
+        QMessageBox.critical(
+            None,
+            "blissDLX - Startup Error",
+            f"Failed to set up yt-dlp:\n{error}"
+        )
+        sys.exit(1)
+
 window = MainWindow()
 window.show()
 app.exec()
