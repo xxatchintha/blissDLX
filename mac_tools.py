@@ -2,6 +2,14 @@ import subprocess
 from pathlib import Path
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 from PySide6.QtCore import QSettings
+import shutil
+
+from paths import (
+    IS_FROZEN,
+    DATA_DIR,
+    YTDLP_PATH,
+    BUNDLED_YTDLP_PATH
+)
 
 def validate_ffmpeg(ffmpeg_path: Path) -> bool:
     if not ffmpeg_path.is_file():
@@ -63,3 +71,12 @@ def get_ffmpeg_path(settings: QSettings) -> Path | None:
             return ffmpeg_path
 
     return None
+def setup_ytdlp():
+    if not IS_FROZEN:
+        return
+
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+    if not YTDLP_PATH.exists():
+        shutil.copy2(BUNDLED_YTDLP_PATH, YTDLP_PATH)
+        YTDLP_PATH.chmod(0o755)

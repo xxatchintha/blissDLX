@@ -16,7 +16,7 @@ from updater import UpdateWorker, should_update
 from paths import LOGO_PATH, DOWNLOADS_DIR
 import sys
 if sys.platform == "darwin":
-    from mac_tools import locate_ffmpeg, get_ffmpeg_path
+    from mac_tools import locate_ffmpeg, get_ffmpeg_path, setup_ytdlp
     from PySide6.QtWidgets import QMessageBox
     from PySide6.QtCore import QTimer
 
@@ -263,6 +263,18 @@ class MainWindow(QMainWindow):
             event.accept()
     
 app = QApplication([])
+
+if sys.platform == "darwin":
+    try:
+        setup_ytdlp()
+    except OSError as error:
+        QMessageBox.critical(
+            None,
+            "blissDLX - Startup Error",
+            f"Failed to set up yt-dlp:\n{error}"
+        )
+        sys.exit(1)
+
 window = MainWindow()
 window.show()
 app.exec()
