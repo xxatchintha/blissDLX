@@ -1,13 +1,15 @@
 # blissDLX
+
 Download .wav files directly from Youtube using yt-dlp, easily drag and drop into DAWs, as well as other programs. Written entirely with python and uses PySide6 for the GUI. By producers for producers.
 
-**⚠️ Mac support hasn't been released yet, but you can use Mac if you run the source code (use gui.py)⚠️**
+
 
 <img width="1685" height="749" alt="logo" src="https://github.com/user-attachments/assets/a0a9a637-5fe5-47e5-9c7c-9489d850b650" />
 
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Windows-blue">
+  <img src="https://img.shields.io/badge/Windows-0078D6?style=flat&logo=windows&logoColor=white" alt="Windows" />
+  <img src="https://img.shields.io/badge/macOS-000000?style=flat&logo=apple&logoColor=white" alt="macOS" />
   <img src="https://img.shields.io/badge/License-GPLv3-blue">
   <img src="https://img.shields.io/badge/Language-Python-blue">
   <img src="https://img.shields.io/badge/GUI-PySide6-green">
